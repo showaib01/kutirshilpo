@@ -1,4 +1,9 @@
 import "server-only";
 import { PrismaClient } from "@prisma/client";
-const shared = globalThis as typeof globalThis & { prisma?: PrismaClient };
-export const prisma = (shared.prisma ??= new PrismaClient());
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
+
+export const prisma =
+  globalForPrisma.prisma ?? (globalForPrisma.prisma = new PrismaClient());

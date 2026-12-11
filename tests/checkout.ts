@@ -9,9 +9,11 @@ async function run() {
   const item = await prisma.product.findUniqueOrThrow({
     where: { slug: "jute-basket" },
   });
+  const testPhone = (offset: number) =>
+    `017${String((Date.now() + offset) % 100000000).padStart(8, "0")}`;
   const base = {
     name: "Test buyer",
-    phone: "01700000004",
+    phone: testPhone(0),
     address: "Test address",
     area: "out",
     payment: "bKash",
@@ -33,7 +35,7 @@ async function run() {
   assert.equal(
     signup.safeParse({
       name: "Test",
-      phone: base.phone,
+      phone: process.env.ADMIN_PHONE ?? testPhone(3),
       email: "",
       password: process.env.ADMIN_PASSWORD,
       role: "ADMIN",
@@ -74,8 +76,8 @@ async function run() {
   assert.equal(same.filter((x) => x.status === "fulfilled").length, 1);
   await assert.rejects(submit(input, null));
   const more = await Promise.allSettled(
-    ["01700000005", "01700000006"].map((phone) =>
-      submit({ ...input, phone }, null),
+    [1, 2].map((offset) =>
+      submit({ ...input, phone: testPhone(offset) }, null),
     ),
   );
   assert.equal(more.filter((x) => x.status === "fulfilled").length, 1);

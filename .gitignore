@@ -1,5 +1,6 @@
 .env
 .env*
+.env*.local
 .pgpass
 .secrets/
 secrets/
@@ -9,5 +10,6 @@ secrets/
 *.pfx
 node_modules/
 .next/
+.netlify/
 *.log
 *.tsbuildinfo

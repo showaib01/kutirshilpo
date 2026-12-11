@@ -8,8 +8,7 @@
     "start": "node scripts/server.cjs",
     "setup": "prisma db push && npm run db:seed",
     "db:seed": "node --import tsx prisma/seed.ts",
-    "profile:claim": "node --import tsx scripts/claim.ts",
-    "test:checkout": "node --conditions=react-server --import tsx tests/checkout.ts"
+    "profile:claim": "node --import tsx scripts/claim.ts"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",

@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Zone {
+  INSIDE_DHAKA
+  OUTSIDE_DHAKA
+}
+
+enum PaymentMethod {
+  COD
+  BKASH
+  NAGAD
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING_VERIFICATION
+  PAID
+  FAILED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_BDT
+}
+
+model User {
+  id                  String              @id @default(cuid())
+  userCode            String              @unique
+  name                String
+  phone               String              @unique
+  email               String?             @unique
+  passwordHash        String?
+  role                Role                @default(USER)
+  failedLoginAttempts Int                 @default(0)
+  lockedUntil         DateTime?
+  defaultAddress      String?
+  defaultZone         Zone?
+  sessionVersion      Int                 @default(0)
+  claimDigest         String?
+  claimExpiresAt      DateTime?
+  orders              Order[]
+  redemptions         VoucherRedemption[]
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  slug      String    @unique
+  imageUrl  String    @default("")
+  sortOrder Int       @default(0)
+  isVisible Boolean   @default(true)
+  products  Product[]
+}
+
+model Product {
+  id            Int         @id @default(autoincrement())
+  name          String
+  slug          String      @unique
+  tagline       String      @default("")
+  description   String      @default("") @db.Text
+  regularPrice  Int
+  salePrice     Int
+  sku           String      @unique
+  stock         Int
+  lowStockAlert Int         @default(5)
+  images        Json        @default("[]")
+  specs         Json        @default("{}")
+  variants      Json        @default("[]")
+  isFeatured    Boolean     @default(false)
+  isNewArrival  Boolean     @default(false)
+  isBestSeller  Boolean     @default(false)
+  isActive      Boolean     @default(true)
+  categoryId    Int
+  category      Category    @relation(fields: [categoryId], references: [id])
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([isFeatured])
+  @@index([isBestSeller])
+}
+
+model Voucher {
+  id             Int                 @id @default(autoincrement())
+  code           String              @unique
+  discountType   DiscountType
+  discountValue  Float
+  maxDiscount    Float?
+  minOrderAmount Float               @default(0)
+  usageLimit     Int?
+  usedCount      Int                 @default(0)
+  expiresAt      DateTime?
+  isActive       Boolean             @default(true)
+  createdAt      DateTime            @default(now())
+  redemptions    VoucherRedemption[]
+}
+
+model VoucherRedemption {
+  id            Int      @id @default(autoincrement())
+  voucherId     Int
+  voucher       Voucher  @relation(fields: [voucherId], references: [id])
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  customerPhone String
+  orderId       Int      @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@unique([voucherId, userId])
+  @@unique([voucherId, customerPhone])
+}
+
+model Order {
+  id                Int                @id @default(autoincrement())
+  orderNumber       String             @unique
+  userId            String
+  user              User               @relation(fields: [userId], references: [id])
+  customerName      String
+  customerPhone     String
+  deliveryZone      Zone
+  shippingAddress   String
+  orderNote         String?
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus      @default(UNPAID)
+  transactionId     String?
+  subtotal          Int
+  shippingFee       Int
+  voucherCode       String?
+  discountAmount    Int                @default(0)
+  totalAmount       Int
+  status            OrderStatus        @default(PENDING)
+  courierTrackingId String?
+  adminNote         String?
+  adminDiscount     Int                @default(0)
+  adminDiscountReason String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  items             OrderItem[]
+  redemption        VoucherRedemption?
+
+  @@index([status])
+  @@index([customerPhone])
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  id           Int     @id @default(autoincrement())
+  orderId      Int
+  order        Order   @relation(fields: [orderId], references: [id])
+  productId    Int
+  product      Product @relation(fields: [productId], references: [id])
+  productName  String
+  productImage String
+  variantLabel String?
+  unitPrice    Int
+  quantity     Int
+  lineTotal    Int
+
+  @@index([orderId])
+}
+
+model StoreSettings {
+  id                    String  @id @default("default")
+  announcementText      String  @default("Authentic Bangladeshi handicrafts")
+  announcementActive    Boolean @default(true)
+  announceBg            String  @default("#141D18")
+  announceFg            String  @default("#FFFFFF")
+  heroTitle             String  @default("Handmade with love, made to cherish")
+  heroHighlight         String  @default("")
+  heroSubtitle          String  @default("Handmade crafts from Bangladesh.")
+  heroCtaText           String  @default("Shop all creations")
+  heroImageUrl          String  @default("")
+  insideDhakaFee        Int     @default(70)
+  outsideDhakaFee       Int     @default(130)
+  freeDeliveryThreshold Int     @default(2000)
+  bkashNumber           String  @default("")
+  nagadNumber           String  @default("")
+  paymentInstructions   String  @default("")
+  facebookUrl           String  @default("")
+  contactPhone          String  @default("")
+  contactEmail          String  @default("")
+  storeAddress          String  @default("")
+  faqs                  Json    @default("[]")
+  insideDhakaPayments   Json    @default("[\"COD\",\"BKASH\",\"NAGAD\"]")
+  outsideDhakaPayments  Json    @default("[\"BKASH\",\"NAGAD\"]")
+  bkashType             String  @default("Personal")
+  nagadType             String  @default("Personal")
+}
+
+model AuthWindow {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model Inquiry {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+enum MessageStatus {
+  UNREAD
+  IN_PROGRESS
+  RESOLVED
+}
+
+model ContactMessage {
+  id         String        @id @default(cuid())
+  seq        Int           @unique @default(autoincrement())
+  ticketCode String        @unique
+  name       String
+  email      String
+  phone      String?
+  subject    String
+  message    String        @db.Text
+  status     MessageStatus @default(UNREAD)
+  adminReply String?       @db.Text
+  repliedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model CampaignLog {
+  id             String   @id @default(cuid())
+  subject        String
+  couponCode     String
+  recipientCount Int
+  sentCount      Int
+  failedCount    Int
+  filterSummary  String   @default("")
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+}

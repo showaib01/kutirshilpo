@@ -1,0 +1,10 @@
+/* ---- Invoice brand logo + full-page watermark ---- */
+.inv{position:relative;isolation:isolate}
+.inv-wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);opacity:.04;pointer-events:none;z-index:-1;line-height:0}
+.inv-logo{margin-bottom:6px;line-height:0}.inv-logo svg{display:block}
+/* ---- Invoice artisan stamp beside totals ---- */
+.inv-totals{position:relative;z-index:1;display:flex;justify-content:flex-end;align-items:center;gap:28px;margin-top:14px;break-inside:avoid}
+.inv-totals .inv-sum{margin:0}
+.inv-stamp{flex:none;width:104px;height:104px;transform:rotate(-12deg);margin-right:-14px;position:relative;z-index:2;pointer-events:none;line-height:0}
+@media(max-width:560px){.inv-stamp{margin-right:0}}
+@media print{.inv-logo,.inv-wm,.inv-stamp{break-inside:avoid}.inv-wm{opacity:.04!important}.inv-wm,.inv-wm *,.inv-stamp,.inv-stamp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

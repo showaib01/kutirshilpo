@@ -1,0 +1,6 @@
+/* ---- Invoice brand logo + watermark ---- */
+.inv-logo{margin-bottom:6px;line-height:0}.inv-logo svg{display:block}
+.inv-body{position:relative}.inv-body>table{position:relative;z-index:1}
+.inv-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:min(88%,300px);opacity:.05;pointer-events:none;z-index:0;line-height:0}.inv-mark svg{height:100%;width:auto}
+.inv-seal{display:inline-block;vertical-align:middle;margin-right:8px;line-height:0}
+@media print{.inv-logo,.inv-mark,.inv-seal{break-inside:avoid}.inv-mark{opacity:.05!important}}

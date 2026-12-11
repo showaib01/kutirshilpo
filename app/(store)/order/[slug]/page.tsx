@@ -1,19 +1,16 @@
-import { displayProduct } from "@/lib/catalog";
+import { getProductBySlug } from "@/lib/products";
 import { notFound } from "next/navigation";
-import { db, taka } from "@/lib/db";
+import { taka } from "@/lib/db";
 import Photo from "@/app/photo";
 import { AddToCart } from "@/app/cart";
+export const revalidate = 60;
 export default async function Page({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const row = await db.product.findUnique({
-    include: { category: true },
-    where: { slug: (await params).slug },
-  });
-  const p = row && displayProduct(row);
-  if (!p || !p.active || !row?.category.isVisible) notFound();
+  const p = await getProductBySlug((await params).slug);
+  if (!p || !p.active || !p.categoryVisible) notFound();
   const imgs = p.images ? p.images.split("\n") : [""];
   return (
     <main>

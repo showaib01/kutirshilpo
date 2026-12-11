@@ -1,5 +1,6 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
-export async function getSettings() {
+const load = async () => {
   const s = await prisma.storeSettings.findUniqueOrThrow({
     where: { id: "default" },
   });
@@ -21,5 +22,9 @@ export async function getSettings() {
     nagadType: s.nagadType,
     payIn: s.insideDhakaPayments as string[],
     payOut: s.outsideDhakaPayments as string[],
+    contactPhone: s.contactPhone,
+    contactEmail: s.contactEmail,
   };
-}
+};
+// Cached across invocations (Next data cache). Busted by revalidateTag("settings") in the CMS action.
+export const getSettings = unstable_cache(load, ["store-settings"], { tags: ["settings"], revalidate: 300 });

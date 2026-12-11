@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/guard";
 import { safeImage } from "@/lib/images";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 export async function saveCms(_: string, f: FormData) {
   await requireAdmin();
   const methods = z.array(z.enum(["COD", "BKASH", "NAGAD"])).min(1);
@@ -41,5 +41,6 @@ export async function saveCms(_: string, f: FormData) {
     },
   });
   revalidatePath("/", "layout");
+  revalidateTag("settings");
   return "Changes saved.";
 }

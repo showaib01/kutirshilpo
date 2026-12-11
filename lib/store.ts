@@ -13,10 +13,10 @@ export async function priceLines(
   reserve: boolean,
 ) {
   const lines = [];
+  const found = await tx.product.findMany({ where: { id: { in: items.map((i) => i.id) }, isActive: true, category: { isVisible: true } } });
+  const byId = new Map(found.map((p) => [p.id, p]));
   for (const item of [...items].sort((a, b) => a.id - b.id)) {
-    const product = await tx.product.findFirst({
-      where: { id: item.id, isActive: true, category: { isVisible: true } },
-    });
+    const product = byId.get(item.id);
     if (!product || product.stock < item.qty)
       throw new CheckoutError("An item is unavailable in this quantity.");
     const variants = z
@@ -151,6 +151,6 @@ export async function submit(
       }
       return {number:order.orderNumber, guest:user.claimDigest===claimDigest ? {id:user.id,secret} : null};
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "Serializable", maxWait: 10000, timeout: 15000 },
   );
 }

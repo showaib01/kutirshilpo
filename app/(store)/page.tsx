@@ -1,14 +1,11 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { BadgeCheck, Truck, Wallet } from "lucide-react";
 import { getCollections, getProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 import { Card } from "./shop";
 import Tiles from "./tiles";
-export const dynamic = "force-dynamic";
-export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
-  const query = new URLSearchParams(await searchParams);
-  if (query.has("q") || query.has("category")) redirect(`/shop?${query}`);
+export const revalidate = 60;
+export default async function Home() {
   const [all, cats, st] = await Promise.all([getProducts(), getCollections(), getSettings()]);
   const hero = st.heroImg || all[0]?.images.split("\n")[0];
   const featured = all.filter((p) => p.featured).slice(0, 4);

@@ -4,7 +4,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {
@@ -73,6 +74,8 @@ model Category {
   sortOrder Int       @default(0)
   isVisible Boolean   @default(true)
   products  Product[]
+
+  @@index([isVisible, sortOrder])
 }
 
 model Product {
@@ -102,6 +105,8 @@ model Product {
   @@index([categoryId])
   @@index([isFeatured])
   @@index([isBestSeller])
+  @@index([isActive, isFeatured, id])
+  @@index([isActive, categoryId])
 }
 
 model Voucher {
@@ -181,6 +186,7 @@ model OrderItem {
   lineTotal    Int
 
   @@index([orderId])
+  @@index([productId])
 }
 
 model StoreSettings {

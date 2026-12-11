@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeImage } from "@/lib/images";
 import { randomUUID } from "crypto";
@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/guard";
 function done(): never {
   revalidatePath("/", "layout");
+  revalidateTag("catalog");
   redirect("/admin/products");
 }
 

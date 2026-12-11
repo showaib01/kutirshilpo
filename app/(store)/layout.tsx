@@ -5,7 +5,7 @@ import Footer from "./footer";
 import Theme from "@/app/theme";
 import { CartButton, CartProvider } from "@/app/cart";
 import { getSettings } from "@/lib/settings";
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export default async function Store({
   children,
 }: {

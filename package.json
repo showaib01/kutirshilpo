@@ -4,8 +4,9 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "node scripts/server.cjs --dev",
-    "build": "next build",
+    "build": "node scripts/check-db-url.cjs && next build",
     "start": "node scripts/server.cjs",
+    "check:db": "node scripts/check-db-url.cjs",
     "setup": "prisma db push && npm run db:seed",
     "db:seed": "node --import tsx prisma/seed.ts",
     "profile:claim": "node --import tsx scripts/claim.ts"

@@ -122,6 +122,7 @@ model Voucher {
   isActive       Boolean             @default(true)
   createdAt      DateTime            @default(now())
   redemptions    VoucherRedemption[]
+  @@index([isActive, expiresAt])
 }
 
 model VoucherRedemption {
@@ -170,6 +171,8 @@ model Order {
   @@index([status])
   @@index([customerPhone])
   @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([status, createdAt])
 }
 
 model OrderItem {

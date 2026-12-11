@@ -4,7 +4,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "node scripts/server.cjs --dev",
-    "build": "node scripts/check-db-url.cjs && next build",
+    "build": "node scripts/check-db-url.cjs && node scripts/db-ping.cjs && next build",
     "start": "node scripts/server.cjs",
     "check:db": "node scripts/check-db-url.cjs",
     "setup": "prisma db push && npm run db:seed",
